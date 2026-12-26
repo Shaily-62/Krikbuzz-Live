@@ -1,0 +1,26 @@
+services:
+  - type: web
+    name: krikbuzz-api
+    runtime: node
+    plan: free
+    rootDir: backend
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - { key: NODE_ENV, value: production }
+      - { key: TRUST_PROXY, value: "1" }
+      - { key: JWT_SECRET, generateValue: true }
+      - { key: CLIENT_ORIGIN, sync: false }
+      - { key: MONGODB_URI, sync: false }
+      - { key: REDIS_URL, sync: false }
+      - { key: GOOGLE_CLIENT_ID, sync: false }
+      - { key: MODERATION_URL, sync: false }
+      - { key: MODERATION_API_KEY, sync: false }
+      - { key: MODERATION_MODEL, sync: false }
+      - { key: AI_URL, sync: false }
+      - { key: AI_API_KEY, sync: false }
+      - { key: AI_MODEL, sync: false }
+      - { key: AI_FALLBACK_URL, sync: false }
+      - { key: AI_FALLBACK_API_KEY, sync: false }
+      - { key: AI_FALLBACK_MODEL, sync: false }

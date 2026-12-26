@@ -1,0 +1,4 @@
+{"name":"krikbuzz-backend","type":"module","engines":{"node":">=20"},
+"scripts":{"dev":"node --watch src/server.js","start":"node src/server.js","seed:admin":"node src/scripts/seedAdmin.js","seed:match":"node src/scripts/seedMatch.js","test":"vitest run"},
+"dependencies":{"bcrypt":"^5.1.1","cors":"^2.8.5","dotenv":"^16.4.0","express":"^5.1.0","google-auth-library":"^9.15.0","helmet":"^8.0.0","ioredis":"^5.4.0","jsonwebtoken":"^9.0.2","mongoose":"^8.9.0","rate-limiter-flexible":"^5.0.0","ws":"^8.18.0","zod":"^3.24.0"},
+"devDependencies":{"vitest":"^3.0.0"}}
