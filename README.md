@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 # Krikbuzz Live
 Real-time cricket match centre: live simulator, WebSocket replay, predictions, moderated chat, AI commentary and Ask the Match. See ARCHITECTURE.md for design and limitations.
 
@@ -421,4 +420,3 @@ Built as part of the AccioJob India AI Open – Round 2 Full Stack Developer cha
 **GitHub Repository:** `[YOUR_PUBLIC_GITHUB_REPOSITORY_URL]`
 
 **Architecture Documentation:** [ARCHITECTURE.md](./ARCHITECTURE.md)
->>>>>>> 1aeb6d254072e8aa8b0344b8c8b9dd0c1dbab2b5
