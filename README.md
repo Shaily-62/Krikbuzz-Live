@@ -1,117 +1,104 @@
-# Krikbuzz Live
-Real-time cricket match centre: live simulator, WebSocket replay, predictions, moderated chat, AI commentary and Ask the Match. See ARCHITECTURE.md for design and limitations.
+# 🏏 Krikbuzz Live
 
-**Stack:** React, Vite, Tailwind, Node, Express, MongoDB, Redis (optional), ws.
+**A Real-Time Cricket Match Centre with AI-Powered Insights**
 
-## Local setup
-Needs Node 20+ and a MongoDB replica set (Atlas works).
+[Live Demo](https://krikbuzzlive-nu.vercel.app/) · [GitHub Repository](https://github.com/Shaily-62/Krikbuzz-Live) · [Architecture](ARCHITECTURE.md)
 
-    cd backend && npm install && cp .env.example .env   # fill in
-    npm run seed:admin && npm run seed:match && npm run dev
-    cd ../frontend && npm install && cp .env.example .env && npm run dev
+Krikbuzz Live is a full-stack, mobile-first cricket match centre that brings live match updates, ball-by-ball commentary, fan predictions, moderated chat, and AI-powered match insights into one platform.
 
-Google: create a Web OAuth client, add the frontend URL to Authorized JavaScript origins, set the same client ID in both .env files.
-Tests: `cd backend && npm test`. Load: see tests/load/ws.k6.js.
+Fans can follow live matches, predict over outcomes, interact with other fans, and ask questions about match statistics. Administrators can monitor match activity and control the demo match.
 
-## Deploy
-Render: use render.yaml. Vercel: root directory `frontend`, set the three VITE_ variables (https:// and wss:// URLs). Set CLIENT_ORIGIN to the exact Vercel URL without a trailing slash.
+---
 
-## API
-- GET /api/health, /api/health/ready
-- POST /api/auth/signup, /login, /google, /google/link; GET /api/auth/me
-- GET /api/matches, /api/matches/:id, /:id/balls?since=
-- POST /api/matches/:id/simulate (admin; start, stop, reset)
-- POST /:id/predictions, /:id/chat, /:id/ask
-- GET /:id/leaderboard, /:id/chat, /:id/commentary
+## 1. Features
 
-## WebSocket
-`/ws?matchId=<id>&since=<seq>`. Events: ball, replay_complete, commentary, leaderboard, chat, viewers.
-=======
-# Krikbuzz Live 🏏
-
-**A real-time cricket match centre with AI-powered insights, predictions, fan chat, and live ball-by-ball updates.**
-
-Krikbuzz Live brings the excitement of a live cricket match into one mobile-first platform. Fans can follow live scores, track every delivery, predict over outcomes, interact with other fans, and ask questions about match statistics.
-
-## 1. Project Overview
-
-Krikbuzz Live is a full-stack application designed around real-time cricket match updates.
-
-The application provides:
-
-- Live cricket scoreboard and ball-by-ball feed.
-- Real-time updates using WebSockets.
-- Fan and admin authentication with role-based access.
-- Over-based predictions and leaderboard.
-- Real-time fan chat with AI moderation.
+### Fan Features
+- Fan registration and login.
+- Google authentication.
+- Live match listing and match centre.
+- Real-time scoreboard and ball-by-ball feed.
+- Detailed scorecard.
 - AI-generated ball-by-ball commentary.
-- Ask the Match functionality for match-related questions.
-- Admin controls to start, pause, and reset the demo match.
+- Over-based predictions.
+- Live prediction leaderboard.
+- Fan chat with AI moderation.
+- Ask the Match for match-related questions.
 
-## 2. Tech Stack
+### Admin Features
+- Admin authentication and role-based access.
+- Admin dashboard with match overview.
+- Match status monitoring.
+- Start, pause, and reset demo match.
+- Live WebSocket monitoring.
+- Connected viewer information.
+- AI commentary activity monitoring.
 
-| Layer | Technologies |
+### AI Features
+- **AI Commentary:** Generates commentary using delivery information without blocking the live scoring pipeline.
+- **Ask the Match:** Answers match-related questions using available match data.
+- **Chat Moderation:** Checks submitted messages before they are accepted and published.
+- **Provider fallback:** Supports configurable AI provider integrations.
+
+---
+
+## 2. Technology Stack
+
+| Layer | Technology |
 |---|---|
 | Frontend | React, Vite, JavaScript |
-| Styling | CSS, Tailwind CSS |
+| Styling | Tailwind CSS, CSS |
 | Routing | React Router |
 | Icons | Lucide React |
 | Notifications | React Hot Toast |
 | Backend | Node.js, Express.js |
-| Database | MongoDB, Mongoose |
-| Authentication | JWT |
-| Realtime | Native WebSockets |
-| Scaling support | Redis / Pub/Sub (where configured) |
-| AI | Configured LLM provider |
+| Database | MongoDB Atlas, Mongoose |
+| Authentication | JWT, bcrypt |
+| Real-time communication | Native WebSockets (`ws`) |
+| Distributed messaging | Redis / Pub/Sub (optional) |
+| AI integration | Configurable LLM providers |
+| Deployment | Vercel, Render |
+
+---
 
 ## 3. Architecture
 
-The application follows a modular monolithic architecture.
+Krikbuzz Live follows a **Modular Monolithic Architecture**.
 
-```text
-                 ┌──────────────────────┐
-                 │      React Client    │
-                 │                      │
-                 │  Fan Dashboard       │
-                 │  Admin Dashboard     │
-                 │  Match Centre        │
-                 └──────────┬───────────┘
-                            │
-                 ┌──────────┴───────────┐
-                 │                      │
-             REST APIs              WebSocket
-                 │                      │
-                 ▼                      ▼
-         ┌──────────────────────────────────┐
-         │          Express Backend         │
-         │                                  │
-         │ Auth | Matches | Predictions     │
-         │ Chat | AI | Scoring | Realtime   │
-         └───────────────┬──────────────────┘
-                         │
-              ┌──────────┴──────────┐
-              ▼                     ▼
-        ┌────────────┐       ┌────────────┐
-        │  MongoDB   │       │   Redis    │
-        │ Persistent │       │ Pub/Sub    │
-        │   Data     │       │  
-        └────────────┘       └────────────┘
-```
+The backend is deployed as a single Node.js application with separate modules for authentication, match management, scoring, predictions, chat, WebSockets, and AI integrations.
 
-### Live match flow
+### High-Level Design
 
-1. The simulator generates a delivery for the demo match.
-2. The backend processes the delivery and updates the match score.
-3. The delivery is persisted with a sequence number.
-4. The WebSocket hub broadcasts the event to connected fans.
-5. The frontend updates the scoreboard and ball feed.
-6. AI commentary is generated asynchronously from the delivery data.
+![Krikbuzz Live HLD](docs/krikbuzz-hld.png)
 
-### Reconnection flow
+See [ARCHITECTURE.md](ARCHITECTURE.md) for detailed architecture, database design, event processing, WebSocket replay, scaling strategy, and architectural trade-offs.
 
-Each client tracks the last received sequence number (`seq`).
+### Live Match Processing
 
-When a fan reconnects, the client sends its last sequence number through the WebSocket connection. The backend replays the missing deliveries in ascending sequence order before sending new live events.
+1. The simulator generates a cricket delivery.
+2. The backend processes the delivery and calculates the updated score.
+3. The delivery is persisted with an increasing sequence number.
+4. The transaction creates an Outbox event.
+5. The Outbox relay publishes the event.
+6. Connected fans receive the update through WebSockets.
+7. AI commentary is processed asynchronously.
+
+### WebSocket Reconnection
+
+Each client maintains its last received sequence number (`seq`).
+
+When a client reconnects, it sends its last sequence number to the backend. The server replays missing deliveries in ascending sequence order before delivering subsequent live events.
+
+### Architectural Decisions
+
+- Modular monolith for simpler deployment and maintenance.
+- MongoDB as the persistent source of truth.
+- Native WebSockets for real-time communication.
+- Sequence-based replay for reconnect recovery.
+- Outbox pattern for reliable event publication.
+- Asynchronous AI processing to protect the live scoring pipeline.
+- Optional Redis Pub/Sub for cross-instance communication.
+
+---
 
 ## 4. Project Structure
 
@@ -126,6 +113,7 @@ krikbuzz-live/
 │   │   ├── models/
 │   │   ├── routes/
 │   │   ├── services/
+│   │   ├── websocket/
 │   │   ├── app.js
 │   │   └── server.js
 │   ├── .env.example
@@ -149,70 +137,96 @@ krikbuzz-live/
 │   ├── .env.example
 │   └── package.json
 │
+├── docs/
+│   └── krikbuzz-hld.png
+│
+├── ARCHITECTURE.md
 ├── README.md
-└── ARCHITECTURE.md
+└── render.yaml
 ```
+
+---
 
 ## 5. Getting Started
 
 ### Prerequisites
 
-- Node.js
-- npm
-- MongoDB connection string
-- Redis (if Redis Pub/Sub is enabled)
-- API credentials for the configured AI provider
+- Node.js 20 or higher.
+- npm.
+- MongoDB connection string (MongoDB Atlas recommended).
+- Redis (optional).
+- Credentials for configured AI and moderation providers, if those integrations are enabled.
 
 ### Clone the repository
 
 ```bash
-git clone <YOUR_PUBLIC_GITHUB_REPOSITORY_URL>
-cd krikbuzz-live
+git clone https://github.com/Shaily-62/Krikbuzz-Live.git
+cd Krikbuzz-Live
 ```
 
 ### Backend setup
 
-```bash
+Open a terminal:
+
+```powershell
 cd backend
 npm install
+Copy-Item .env.example .env
 ```
 
-Create a `.env` file using `.env.example`.
-
-Configure your environment:
+Configure your backend `.env`:
 
 ```env
+NODE_ENV=development
 PORT=4000
+
 CLIENT_ORIGIN=http://localhost:5173
 
 MONGODB_URI=your_mongodb_connection_string
 
-JWT_SECRET=your_secure_jwt_secret
+JWT_SECRET=your_secure_random_secret_at_least_32_characters
 JWT_EXPIRES_IN=12h
 
-REDIS_URL=your_redis_connection_string
+TRUST_PROXY=0
 
-GOOGLE_CLIENT_ID=your_google_client_id
+REDIS_URL=
 
-# Add the AI provider credentials required by your implementation.
+GOOGLE_CLIENT_ID=
+
+ADMIN_EMAIL=your_admin_email
+ADMIN_PASSWORD=your_secure_admin_password
+```
+
+Add AI and moderation provider configuration if required by your setup.
+
+Create the admin and demo match:
+
+```powershell
+npm run seed:admin
+npm run seed:match
 ```
 
 Start the backend:
 
-```bash
+```powershell
 npm run dev
 ```
+
+Backend runs at:
+
+`http://localhost:4000`
 
 ### Frontend setup
 
 Open another terminal:
 
-```bash
+```powershell
 cd frontend
 npm install
+Copy-Item .env.example .env
 ```
 
-Create a `.env` file:
+Configure frontend `.env`:
 
 ```env
 VITE_API_URL=http://localhost:4000/api
@@ -222,188 +236,315 @@ VITE_GOOGLE_CLIENT_ID=
 
 Start the frontend:
 
-```bash
+```powershell
 npm run dev
 ```
 
 Open:
 
-```text
-http://localhost:5173
+`http://localhost:5173`
+
+### Google OAuth Setup
+
+1. Create a Web OAuth client in Google Cloud Console.
+2. Add your frontend origin to Authorized JavaScript origins.
+3. Configure the same Google Client ID in the frontend and backend environment variables.
+4. Add the deployed frontend origin when configuring production OAuth.
+
+### Running Tests
+
+From the backend directory:
+
+```powershell
+npm test
 ```
 
-> Check the actual package scripts and environment variable names in the repository before submitting. Keep `.env` files and all credentials out of Git.
+Load-test scripts, if configured, are available under:
 
-## 6. Main Features
+```text
+backend/tests/load/ws.k6.js
+```
 
-### Fan Features
+---
 
-- Fan registration and login.
-- View available cricket matches.
-- Follow live scores and ball-by-ball updates.
-- View batting and bowling scorecards.
-- Receive AI-generated commentary.
-- Predict runs for upcoming overs.
-- View leaderboard rankings.
-- Chat with other fans.
-- Ask match-related questions using AI.
+## 6. Production Deployment
 
-### Admin Features
+### Frontend — Vercel
 
-- Admin authentication.
-- Admin dashboard with match overview.
-- View available matches.
-- Start, pause, and reset the demo match.
-- Monitor live match activity.
-- Monitor connected viewers and WebSocket status.
-- View available AI commentary activity.
+- Framework: Vite.
+- Root directory: `frontend`.
+- Build command: `npm run build`.
+- Output directory: `dist`.
 
-### AI Features
+Environment variables:
 
-**AI Commentary:** Generates short commentary using delivery information without blocking the live scoring pipeline.
+```env
+VITE_API_URL=https://krikbuzz-api-ulqg.onrender.com/api
+VITE_WS_URL=wss://krikbuzz-api-ulqg.onrender.com
+VITE_GOOGLE_CLIENT_ID=your_google_client_id
+```
 
-**Ask the Match:** Answers match-related questions using available match data. Responses should not invent statistics that are absent from the stored data.
+### Backend — Render
 
-**Chat Moderation:** Checks submitted messages before they are accepted and published.
+The repository includes `render.yaml`.
 
-## 7. API Endpoints
+- Runtime: Node.js.
+- Root directory: `backend`.
+- Build command: `npm install`.
+- Start command: `npm start`.
+- Health check: `/api/health`.
 
-Base URL: `/api`
+Configure the following environment variables in Render:
+
+```env
+NODE_ENV=production
+TRUST_PROXY=1
+CLIENT_ORIGIN=https://krikbuzzlive-nu.vercel.app
+MONGODB_URI=your_mongodb_atlas_connection_string
+JWT_SECRET=your_secure_generated_secret
+```
+
+Configure Google OAuth, AI, and moderation variables when those services are enabled.
+
+Redis is optional in the current deployment.
+
+**Never commit actual credentials or `.env` files to GitHub.**
+
+---
+
+## 7. API Documentation
+
+Base URL:
+
+```text
+/api
+```
+
+### Health
 
 | Method | Endpoint | Description |
 |---|---|---|
-| GET | `/health` | Health check |
-| POST | `/auth/signup` | Register a fan |
-| POST | `/auth/login` | Authenticate a user |
-| GET | `/matches` | Get matches |
-| GET | `/matches/:id` | Get match details |
-| GET | `/matches/:id/balls?since=0` | Get deliveries after a sequence |
-| POST | `/matches/:id/simulate` | Admin match controls |
-| POST | `/matches/:id/predictions` | Submit an over prediction |
-| GET | `/matches/:id/leaderboard` | Get leaderboard |
-| GET | `/matches/:id/chat` | Get match chat |
-| POST | `/matches/:id/chat` | Send a chat message |
-| POST | `/matches/:id/ask` | Ask a match-related question |
-| GET | `/matches/:id/commentary` | Get AI commentary |
+| GET | `/api/health` | Application health |
+| GET | `/api/health/ready` | Dependency readiness |
+
+### Authentication
+
+| Method | Endpoint | Description |
+|---|---|---|
+| POST | `/api/auth/signup` | Register a fan |
+| POST | `/api/auth/login` | Authenticate a user |
+| POST | `/api/auth/google` | Google authentication |
+| POST | `/api/auth/google/link` | Link Google account |
+| GET | `/api/auth/me` | Get authenticated user |
+
+### Matches
+
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/api/matches` | List matches |
+| GET | `/api/matches/:id` | Get match details |
+| GET | `/api/matches/:id/balls?since=0` | Retrieve deliveries after sequence |
+| POST | `/api/matches/:id/simulate` | Admin match controls |
+
+### Predictions and Leaderboard
+
+| Method | Endpoint | Description |
+|---|---|---|
+| POST | `/api/matches/:id/predictions` | Submit prediction |
+| GET | `/api/matches/:id/leaderboard` | Get leaderboard |
+
+### Chat and AI
+
+| Method | Endpoint | Description |
+|---|---|---|
+| POST | `/api/matches/:id/chat` | Send chat message |
+| GET | `/api/matches/:id/chat` | Retrieve chat history |
+| POST | `/api/matches/:id/ask` | Ask match-related question |
+| GET | `/api/matches/:id/commentary` | Retrieve AI commentary |
+
+### Match Control
+
+The admin-only simulator endpoint supports:
+
+- `start`
+- `stop`
+- `reset`
 
 ### WebSocket
 
+Connection:
+
 ```text
-ws://localhost:4000/ws?matchId=demo&since=0
+wss://krikbuzz-api-ulqg.onrender.com/ws?matchId=demo&since=0
 ```
 
-Ball events contain:
+Supported event types:
 
-```json
-{
-  "type": "ball",
-  "seq": 1
-}
-```
+| Event | Description |
+|---|---|
+| `ball` | New delivery |
+| `replay_complete` | Historical replay finished |
+| `commentary` | AI commentary |
+| `leaderboard` | Leaderboard update |
+| `chat` | New fan message |
+| `viewers` | Viewer information |
 
-The complete event should also contain the delivery data defined by the backend.
+Ball events contain an increasing sequence number and delivery data.
+
+---
 
 ## 8. Prediction System
 
-Fans predict the total runs scored in the upcoming over.
+Fans predict the total runs scored in an upcoming over.
 
-Available buckets:
+### Prediction Buckets
 
-- `0-5`
-- `6-10`
-- `11+`
+| Bucket | Runs |
+|---|---|
+| 0-5 | 0 to 5 |
+| 6-10 | 6 to 10 |
+| 11+ | 11 or more |
 
-Scoring:
+### Points Calculation
 
-| Prediction | Points |
+| Prediction Result | Points |
 |---|---:|
 | Exact bucket | 10 |
 | Adjacent bucket | 3 |
 | Incorrect bucket | 0 |
 
-Predictions must be locked when the relevant over begins, and a fan must not be able to submit multiple predictions for the same over.
+Predictions are restricted to one per fan per over and are locked when the relevant over begins.
 
-## 9. Security and Reliability
+---
+
+## 9. Database Design
+
+MongoDB stores the application's persistent data.
+
+| Collection | Responsibility |
+|---|---|
+| User | User profiles, roles and authentication |
+| Match | Match state, teams, scorecards and sequence |
+| Ball | Ball-by-ball delivery history |
+| Prediction | Fan predictions and awarded points |
+| ChatMessage | Fan chat history |
+| Commentary | AI-generated commentary |
+| OutboxEvent | Pending event publication |
+
+Important database constraints include sequence-based ball retrieval and unique prediction records for each fan, match, innings and over.
+
+See `ARCHITECTURE.md` for additional details.
+
+---
+
+## 10. Security and Reliability
 
 - JWT-based authentication.
-- Server-side role authorization.
-- Protected admin match-control endpoint.
+- Password hashing using bcrypt.
+- Server-side role-based authorization.
+- Protected admin operations.
+- Input validation.
 - Chat rate limiting.
-- AI-based chat moderation.
+- AI moderation.
 - Persistent match and delivery data.
-- WebSocket reconnection and missed-event replay.
+- WebSocket replay on reconnection.
 - Environment-based secret configuration.
+- CORS restrictions.
+- HTTP security headers.
 
-## 10. Feature Status
+---
 
-Update this table after completing the final production tests.
+## 11. Feature Status
+
+Status below reflects implementation and deployment progress. Production verification should be completed before marking every feature as fully verified.
 
 | Feature | Status |
 |---|---|
-| Fan authentication | Implemented; test before submission |
-| Admin authentication and roles | Implemented; test before submission |
 | Landing page | Implemented |
+| Fan authentication | Implemented |
+| Google authentication | Configured; verify in production |
+| Admin authentication | Implemented; verify test account |
 | Fan dashboard | Implemented |
 | Admin dashboard | Implemented |
 | Match listing and details | Implemented |
-| Live scoreboard | Implemented; verify score calculations |
-| Ball-by-ball feed | Implemented; verify replay |
-| WebSocket connection | Implemented; verify deployed connection |
-| Reconnection replay | Implemented; verify sequence ordering |
-| Predictions | Integrated; verify locking and scoring |
-| Leaderboard | Integrated; verify scoring |
+| Live simulator | Implemented |
+| Live scoreboard | Implemented; production testing required |
+| Ball-by-ball feed | Implemented |
+| WebSocket connection | Deployed; verify in production |
+| Reconnection replay | Tested locally |
+| Predictions | Integrated; verify production locking and scoring |
+| Leaderboard | Integrated; verify production scoring |
 | Fan chat | Integrated; verify moderation and rate limits |
-| AI commentary | Integrated; verify asynchronous generation |
-| Ask the Match | Integrated; verify grounded answers |
-| Production deployment | Pending final verification |
-| Automated contract tests | Add actual test results before submission |
+| AI commentary | Integrated; verify provider availability |
+| Ask the Match | Integrated; verify grounded responses |
+| Frontend deployment | Deployed |
+| Backend deployment | Deployed |
 
-## 11. Test Accounts
+---
 
-Add working credentials for your deployed application before submission.
+## 12. Test Accounts and Evaluator Access
 
-| Role | Email | Password |
-|---|---|---|
-| Admin | `[ADMIN_EMAIL]` | `[ADMIN_PASSWORD]` |
-| Fan | `[FAN_EMAIL]` | `[FAN_PASSWORD]` |
+**Live Application:** https://krikbuzzlive-nu.vercel.app/
 
-**Important:** Create these accounts in the deployed database, verify their roles, and never commit real passwords or secrets to the repository. Share test credentials through the submission's permitted mechanism.
+Krikbuzz Live supports two account roles.
 
-## 12. Environment Variables
+### Fan Account
 
-Maintain `.env.example` files for both frontend and backend.
+Fans can:
+- Access live matches.
+- View the scoreboard and scorecard.
+- Submit predictions.
+- Participate in fan chat.
+- View the leaderboard.
+- Use Ask the Match.
 
-Do not commit:
+### Admin Account
 
-- `.env`
-- MongoDB credentials
-- JWT secrets
-- AI provider API keys
-- Google OAuth secrets
+Administrators can:
+- Access the admin dashboard.
+- Monitor match activity.
+- Monitor connected viewers.
+- View AI commentary activity.
+- Start, pause and reset the demo match.
+
+Dedicated fan and admin test credentials will be provided separately through the authorized evaluation/submission channel.
+
+For security reasons, admin credentials and passwords are intentionally excluded from this public repository.
+
+---
 
 ## 13. AI Usage Log
 
-AI tools were used as development assistance during implementation.
+AI tools were used as development assistance during the implementation of Krikbuzz Live.
 
-| Area | AI assistance |
+| Area | AI Assistance |
 |---|---|
-| Architecture | Discussing modular architecture and realtime data flow |
-| Frontend | Assistance with component structure, UI implementation and debugging |
-| Backend | Assistance with API integration and error debugging |
-| WebSockets | Understanding reconnect and sequence-based replay |
-| AI features | Designing grounded commentary, Ask Match and moderation workflows |
-| Documentation | Assistance preparing project documentation |
+| Architecture | Discussing modular architecture and real-time data flow |
+| Frontend | Component structure, UI implementation and debugging |
+| Backend | API integration and error debugging |
+| WebSockets | Understanding event ordering, reconnection and sequence replay |
+| Predictions | Designing bucket-based scoring logic |
+| AI features | Designing grounded commentary, Ask the Match and moderation workflows |
+| Documentation | Preparing architecture and project documentation |
 
-All submitted code should be reviewed, tested, and understood by the developer.
+All submitted code should be reviewed, tested and understood by the developer.
+
+---
 
 ## 14. Future Improvements
 
-- Redis Pub/Sub for multi-instance WebSocket scaling.
-- Push notifications for wickets.
-- Offline scorecard support through PWA.
-- Voice-based Ask the Match.
-- AI-generated innings summaries.
+- Distributed AI job processing.
+- Advanced cricket scoring and player statistics.
 - Integration with a licensed external cricket data provider.
+- Stronger AI factual verification.
+- HttpOnly cookie-based authentication.
+- Distributed viewer tracking.
+- Push notifications.
+- PWA support.
+- AI-generated innings summaries.
+- Voice-based Ask the Match.
+
+---
 
 ## 15. Author
 
@@ -411,12 +552,9 @@ All submitted code should be reviewed, tested, and understood by the developer.
 
 Full Stack Developer
 
-Built as part of the AccioJob India AI Open – Round 2 Full Stack Developer challenge.
+Built as part of the **AccioJob India AI Open — Round 2 Full Stack Developer Challenge**.
 
----
+- **Live Demo:** https://krikbuzzlive-nu.vercel.app/
+- **GitHub:** https://github.com/Shaily-62/Krikbuzz-Live
+- **Architecture:** [ARCHITECTURE.md](ARCHITECTURE.md)
 
-**Live Demo:** https://krikbuzzlive-nu.vercel.app/
-
-**GitHub Repository:** https://github.com/Shaily-62/Krikbuzz-Live
-
-**Architecture Documentation:** [ARCHITECTURE.md](./ARCHITECTURE.md)
