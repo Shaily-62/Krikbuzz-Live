@@ -415,8 +415,8 @@ Built as part of the AccioJob India AI Open – Round 2 Full Stack Developer cha
 
 ---
 
-**Live Demo:** `[YOUR_DEPLOYED_FRONTEND_URL]`
+**Live Demo:** https://krikbuzzlive-nu.vercel.app/
 
-**GitHub Repository:** `[YOUR_PUBLIC_GITHUB_REPOSITORY_URL]`
+**GitHub Repository:** https://github.com/Shaily-62/Krikbuzz-Live
 
 **Architecture Documentation:** [ARCHITECTURE.md](./ARCHITECTURE.md)
