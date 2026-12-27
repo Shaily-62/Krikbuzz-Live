@@ -75,16 +75,35 @@ export function attachWebSocket(server) {
     });
     try {
       const q = new URL(req.url, "http://x").searchParams;
-      id = q.get("matchId");
+      const requestedId = q.get("matchId");
       const since = Number(q.get("since") ?? 0);
-      if (
-        !mongoose.isValidObjectId(id) ||
-        !Number.isSafeInteger(since) ||
-        since < 0
-      )
+
+      if (!requestedId || !Number.isSafeInteger(since) || since < 0) {
         return ws.close(4400, "Bad request");
-      if (!(await Match.exists({ _id: id })))
+      }
+
+      let match = null;
+
+      if (mongoose.isValidObjectId(requestedId)) {
+        match = await Match.findById(requestedId).lean();
+      } else if (requestedId === "demo") {
+        match = await Match.findOne({
+          status: { $ne: "completed" },
+        })
+          .sort({ createdAt: -1 })
+          .lean();
+
+        if (!match) {
+          match = await Match.findOne().sort({ createdAt: -1 }).lean();
+        }
+      }
+
+      if (!match) {
         return ws.close(4404, "Match not found");
+      }
+
+      // Always use the actual MongoDB ID internally.
+      id = String(match._id);
       if (ws.readyState !== ws.OPEN) return;
       if (!rooms.has(id)) rooms.set(id, new Set());
       room = rooms.get(id);
