@@ -54,7 +54,7 @@ Fans can follow live matches, predict over outcomes, interact with other fans, a
 | Database | MongoDB Atlas, Mongoose |
 | Authentication | JWT, bcrypt |
 | Real-time communication | Native WebSockets (`ws`) |
-| Distributed messaging | Redis / Pub/Sub (optional) |
+| Distributed messaging | Redis / Pub/Sub |
 | AI integration | Configurable LLM providers |
 | Deployment | Vercel, Render |
 
