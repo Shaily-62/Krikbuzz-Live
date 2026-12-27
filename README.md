@@ -96,7 +96,7 @@ When a client reconnects, it sends its last sequence number to the backend. The 
 - Sequence-based replay for reconnect recovery.
 - Outbox pattern for reliable event publication.
 - Asynchronous AI processing to protect the live scoring pipeline.
-- Optional Redis Pub/Sub for cross-instance communication.
+- Redis Pub/Sub for cross-instance communication.
 
 ---
 
@@ -154,7 +154,7 @@ krikbuzz-live/
 - Node.js 20 or higher.
 - npm.
 - MongoDB connection string (MongoDB Atlas recommended).
-- Redis (optional).
+- Redis.
 - Credentials for configured AI and moderation providers, if those integrations are enabled.
 
 ### Clone the repository
@@ -509,7 +509,9 @@ Administrators can:
 
 Dedicated fan and admin test credentials will be provided separately through the authorized evaluation/submission channel.
 
-For security reasons, admin credentials and passwords are intentionally excluded from this public repository.
+### For checking the admin features :
+  ADMIN_EMAIL=admin@gmail.com
+  ADMIN_PASSWORD=KrAdmin@2356
 
 ---
 
